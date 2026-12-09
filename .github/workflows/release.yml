@@ -130,7 +130,7 @@ jobs:
             --sha256 "$(sha256sum "$CANDIDATE" | awk '{print $1}')"
 
       - name: Upload producer receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: receipt-gates
           path: receipt-gates.json
@@ -143,7 +143,7 @@ jobs:
             "url-shortener-service-${{ steps.extract-tag.outputs.semver }}.jar"
 
       - name: Upload release candidate (single build, single upstream artifact)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-candidate
           path: |
@@ -200,7 +200,7 @@ jobs:
         run: bash scripts/verify-release-artifact.sh --peel "${{ github.ref_name }}"
 
       - name: Download release candidate (single build, single upstream artifact)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-candidate
           path: release-candidate
@@ -229,7 +229,7 @@ jobs:
             --sha256 "$(sha256sum "release-candidate/url-shortener-service-${{ steps.extract-tag.outputs.semver }}.jar" | awk '{print $1}')"
 
       - name: Upload consumer receipt (k6 gate)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: receipt-k6-gate
           path: receipt-k6-gate.json
@@ -261,7 +261,7 @@ jobs:
           K6_OUT: json=/tmp/k6-result.json
 
       - name: Upload k6 result
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: k6-result
           path: /tmp/k6-result.json
@@ -308,7 +308,7 @@ jobs:
         run: bash scripts/verify-release-artifact.sh --peel "${{ github.ref_name }}"
 
       - name: Download release candidate (single build, single upstream artifact)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-candidate
           path: release-candidate
@@ -337,7 +337,7 @@ jobs:
             --sha256 "$(sha256sum "release-candidate/url-shortener-service-${{ steps.extract-tag.outputs.semver }}.jar" | awk '{print $1}')"
 
       - name: Upload consumer receipt (runtime smoke)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: receipt-runtime-smoke
           path: receipt-runtime-smoke.json
@@ -394,7 +394,7 @@ jobs:
           cache: maven
 
       - name: Download release candidate (single build, single upstream artifact)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-candidate
           path: release-candidate
@@ -423,7 +423,7 @@ jobs:
             --sha256 "$(sha256sum "release-candidate/url-shortener-service-${{ steps.extract-tag.outputs.semver }}.jar" | awk '{print $1}')"
 
       - name: Upload consumer receipt (restore drill)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: receipt-restore-drill
           path: receipt-restore-drill.json
@@ -465,7 +465,7 @@ jobs:
         run: bash scripts/verify-release-artifact.sh --peel "${{ github.ref_name }}"
 
       - name: Download release candidate (single build, single upstream artifact)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-candidate
           path: release-candidate
@@ -597,7 +597,7 @@ jobs:
             --sbom-sha256 "$(sha256sum "sbom-url-shortener-${{ steps.extract-tag.outputs.semver }}.json" | awk '{print $1}')"
 
       - name: Upload release receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: receipt-release
           path: receipt-release.json

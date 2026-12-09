@@ -40,7 +40,7 @@ jobs:
           echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Download receipts from originating run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: receipt-gates
           path: receipts
@@ -49,7 +49,7 @@ jobs:
           repository: ${{ github.repository }}
 
       - name: Download receipts from originating run (k6 gate)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: receipt-k6-gate
           path: receipts
@@ -58,7 +58,7 @@ jobs:
           repository: ${{ github.repository }}
 
       - name: Download receipts from originating run (runtime smoke)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: receipt-runtime-smoke
           path: receipts
@@ -67,7 +67,7 @@ jobs:
           repository: ${{ github.repository }}
 
       - name: Download receipts from originating run (restore drill)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: receipt-restore-drill
           path: receipts
@@ -76,7 +76,7 @@ jobs:
           repository: ${{ github.repository }}
 
       - name: Download receipts from originating run (release)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: receipt-release
           path: receipts
