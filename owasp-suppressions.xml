@@ -7,8 +7,35 @@
   when it is a false positive for this codebase (never because it is inconvenient); a real
   vulnerability gets a dependency bump, not a line here.
 
-  Current state: intentionally EMPTY — the dependency set has no known CVSS >= 7 findings
-  (verified 2026-09-10, `./mvnw dependency-check:check` green).
+  Current state: one reachability-based entry (see below). Everything bumped where a fix
+  existed; verified 2026-12-09 with `./mvnw org.owasp:dependency-check-maven:check`.
 -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress>
+    <notes><![CDATA[
+      CVE-2026-144292 — DOMPurify SAFE_FOR_TEMPLATES bypass (nested <form> reassembles a
+      template expression when the sanitized output is reparsed). Present in the DOMPurify
+      3.4.17 bundled by swagger-ui 5.36.0 (pinned in pom.xml dependencyManagement and in
+      the matching springdoc.swagger-ui.version property); the only fix is DOMPurify 3.5.0,
+      which no published swagger-ui release bundles yet (checked 2026-12-09 against 5.36.0).
+
+      False positive FOR THIS CODEBASE by reachability, not by version:
+        - Swagger UI is dev/staging only. `application-prod.yaml` sets
+          `app.security.swagger.enabled=false` and `ProdConfigValidator` fail-fasts if prod
+          boots with it enabled (even via env), so `/swagger-ui/**` and `/v3/api-docs/**`
+          are refused in production.
+        - The Compose Caddy edge proxies only `/api*`, the public actuator trio and short
+          codes to the app; every other path (including `/swagger-ui*`) is served by the
+          SPA fileserver. The bundle is never shipped to a production browser by this
+          service.
+        - No user-controlled HTML reaches DOMPurify through our own code.
+
+      The finding lives in static webjar assets, not in Java code we execute. Remove this
+      suppression as soon as a swagger-ui release bundles DOMPurify >= 3.5.0 (watch
+      https://github.com/swagger-api/swagger-ui/releases).
+
+      Owner approval: 2026-12-09. Review by: 2027-03-09.
+    ]]></notes>
+    <cve>CVE-2026-144292</cve>
+  </suppress>
 </suppressions>
