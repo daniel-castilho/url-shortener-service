@@ -44,7 +44,7 @@ frozen series disappears. Series live behind `MetricsPort` →
 | `analytics.events.persisted.total` | Counter | — | click events bulk-inserted to `click_events` |
 | `analytics.events.dropped.total` | Counter | — | events dropped (fail-open path) |
 | `analytics.events.failed.total` | Counter | — | persistence failures (at-least-once retried) |
-| `analytics.queue.depth` | Gauge | — | Redis-Stream pending length |
+| `analytics.queue.depth` | Gauge | — | Redis-Stream length (`XLEN`; not the consumer-group pending count) |
 | `analytics.rollup.days.total` | Counter | — | rollup job runs |
 | `analytics.rollup.errors.total` | Counter | — | rollup job failures |
 | `analytics.rollup.groups.upserted.total` | Counter | — | rollup groups upserted |

@@ -43,12 +43,16 @@ Legend: ✅ compliant · ⚠️ partially compliant / has an open TODO.
 
 ---
 
-## Open TODOs (tracked)
+## Previously tracked (resolved)
 
-1. **GraalVM native `mainClass` fixed** — `native` profile now points to `ca.tyny.urlshortener.Application`; `./mvnw clean package -Pnative` resolves correctly.
-   `ca.tyny.urlshortener.Application`; document the startup/memory targets under load.
-2. **Expose analytics queue depth gauge** — `analytics.queue.depth` (Micrometer) for the Grafana panel.
+Both items that used to be listed here have shipped and are verified in code:
+
+1. **GraalVM native `mainClass`** — the `native` profile points to
+   `ca.tyny.urlshortener.Application` (`pom.xml`), so `./mvnw clean package -Pnative` resolves
+   correctly (AGENTS.md debt item 11).
+2. **`analytics.queue.depth` gauge** — exposed by `RedisClickEventQueue` (`XLEN` of the Redis
+   Stream) and consumed by the Grafana overview panel (AGENTS.md debt items 12 and 17).
 
 ---
 
-*Last updated: 2026-08-27 (Operational Excellence epic)*
+*Last updated: 2026-12-09 (documentation drift sweep)*

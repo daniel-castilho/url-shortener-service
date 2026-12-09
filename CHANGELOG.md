@@ -49,6 +49,16 @@ intends to follow [Semantic Versioning](https://semver.org/) starting from its f
   `origin`) and, if the object is truly gone, SKIPs with an explicit message (exit 2) instead of
   failing. Proven by two new self-test cases (recovered dangling base → evaluated; unknown base →
   SKIP).
+- **Documentation drift sweep (Rule 8 / Rule 10)** — `docs/spec-driven-development-report.md` was
+  Portuguese-only and is now in English (flagged as a historical report; the living-spec conventions
+  it proposes are implemented); `AGENTS.md` no longer points at the non-existent
+  `/home/user` audit paths (`ROADMAP_CORRECOES.md` is versioned, the audit report is not);
+  `docs/twelve-factor.md` moved its two already-shipped TODOs to "resolved" (GraalVM `mainClass`,
+  `analytics.queue.depth` gauge); `README.md` describes `MONGODB_ARCHITECTURE.md` as English and
+  lists the missing performance/reliability/release documents; `docs/slos.md` and
+  `docs/observability.md` describe `analytics.queue.depth` as the Redis-Stream `XLEN` (not the
+  consumer-group pending count); the release-runbook footer and a literal `\n` in
+  `docs/handoff-dod.md` are corrected.
 
 ## [0.18.0] - 2026-10-06
 

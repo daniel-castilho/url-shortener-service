@@ -28,7 +28,7 @@ matching `*_total` / `*_seconds` series.
 | `security.ssrf.blocked.total` | SSRF protection (`DefaultUrlValidator.validate`) | — |
 | `schema.migrations.applied.total` / `schema.migrations.failed.total` | `MongoSchemaMigrator` | — |
 | `analytics.events.enqueued.total` / `.persisted.total` / `.dropped.total` / `.failed.total` | analytics click-event pipeline | — |
-| `analytics.queue.depth` | Redis-Stream pending/length gauge (`RedisClickEventQueue`) | — |
+| `analytics.queue.depth` | Redis-Stream length gauge (`XLEN`, from `RedisClickEventQueue`) | — |
 | `analytics.rollup.days.total` / `.errors.total` / `.groups.upserted.total` | analytics rollup job | — |
 | `analytics.retention.runs.total` / `.purged.total` / `.errors.total` | `ClickEventsRetentionPurge` | — |
 | `http.server.requests` | Spring Boot HTTP layer (auto) | histogram |

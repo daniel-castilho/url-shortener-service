@@ -394,9 +394,14 @@ Deliberately not implemented yet (candidate backlog, in priority order):
 | `docs/observability.md` | Metrics, tracing, SLOs, dashboards and runbooks |
 | `docs/slos.md` | SLO definitions, error budgets, burn-rate alerting |
 | `docs/load-test-baseline.md` | k6 load-test baselines (p50/p95/p99 vs SLOs) |
+| `docs/performance-profiling.md` | JFR profiling of the hot path (GC, allocation, lock contention) |
+| `docs/reliability.md` | Failure-mode matrix (fail-open / fail-closed) and incident playbooks |
+| `docs/release-engineering.md` | Release contract: artifact promotion, blue-green, verified backups |
+| `docs/spec-driven-development-report.md` | Living-spec adoption report (historical analysis, now implemented) |
+| `docs/handoff-dod.md` | Definition of done for release handoffs |
 | `docs/release-runbook.md` | Operate and release the service |
 | `docs/lessons.md` | Durable engineering lessons |
-| `MONGODB_ARCHITECTURE.md` | MongoDB layering notes (Portuguese prose being migrated to English) |
+| `MONGODB_ARCHITECTURE.md` | MongoDB layering and data-model notes |
 | `docker-compose.yaml` | MongoDB + Redis for local development |
 | `pom.xml` | Dependency, build and native-image configuration |
 

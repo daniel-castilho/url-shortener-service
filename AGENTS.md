@@ -11,8 +11,9 @@ Adapters)** and **SOLID principles**.
 - **Runtime:** JVM (default) and GraalVM native image (`-Pnative`).
 
 Sources of truth: `README.md`, `pom.xml`, `src/main/resources/application.yaml`,
-`MONGODB_ARCHITECTURE.md`, and the audit/roadmap under `/home/user` (`AUDITORIA_URL_SHORTENER.md`,
-`ROADMAP_CORRECOES.md`). Re-read the relevant parts before starting any task.
+`MONGODB_ARCHITECTURE.md` and `ROADMAP_CORRECOES.md` (the audit report it came from,
+`AUDITORIA_URL_SHORTENER.md`, is not versioned in this repository). Re-read the relevant parts before
+starting any task.
 
 > **Scope of this file:** this documents the **target** architecture and standards we are building
 > toward, not only the current on-disk code. The codebase is mid-refactor; several sections describe
@@ -79,7 +80,7 @@ Sources of truth: `README.md`, `pom.xml`, `src/main/resources/application.yaml`,
 10. **Doc Sync is Part of "Done":** after any feature, architecture change, bug fix or migration:
     - Update `README.md` (features / roadmap) and `AGENTS.md` (debt matrix) if affected.
     - Update `MONGODB_ARCHITECTURE.md` or add migration documentation when the data model changes.
-    - Update the audit/roadmap files in `/home/user` when a roadmap item is completed.
+    - Update `ROADMAP_CORRECOES.md` (versioned in this repository) when a roadmap item is completed.
     _Work is NOT done while documentation describes a stale state._
 
 11. **Documentation Change-Impact Gate (Epic 23):** when changes touch high-impact areas

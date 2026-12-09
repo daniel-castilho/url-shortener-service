@@ -192,6 +192,13 @@ non-obvious failure or design decision cost real debugging time.
   silently when the team is bilingual. Enforcing English-only in code reviews prevents a class of
   "documentation debt" that is invisible to linters but slows onboarding. Translating comments
   in-place (not just deleting them) preserves the original design intent.
+- **A doc's "current state" claims rot exactly like code, and a stale footer hides the age.**
+  `docs/twelve-factor.md` still listed two "Open TODOs" (GraalVM `mainClass`, analytics queue gauge)
+  that had shipped months earlier, and `README.md` described `MONGODB_ARCHITECTURE.md` as Portuguese
+  long after it was translated. A docs sweep must re-verify each assertion against the artifact it
+  names (`grep` the `mainClass`, the gauge builder, the file's own prose), not re-read the table;
+  when a document is historical (an analysis/report), say so at the top so it stops being read as
+  current spec. A doc-only PR is a legitimate change set — keep it separate from behavioral fixes.
 - **Boot 4 resolves Jackson 3 — `tools.jackson.*`, not `com.fasterxml.*`.** The groupId moved from
   `com.fasterxml.jackson` to `tools.jackson` (annotations stay at `com.fasterxml.jackson.core`), and
   there is no `JsonProcessingException` in Jackson 3. Before writing Jackson code on Boot 4, prove
