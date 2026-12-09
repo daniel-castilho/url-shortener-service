@@ -7,6 +7,10 @@ intends to follow [Semantic Versioning](https://semver.org/) starting from its f
 
 ## [Unreleased]
 
+### Fixed
+- **Architecture boundary gate fixed** — `scripts/check-boundaries.sh` now excludes Spring Data `*__*` generated classes (`QuotaUsage__Accessor`, `QuotaUsage__Instantiator`) via `grep -v "/\*__"`, passing with 0 violations.
+- **Doc-impact gate no longer fails on a rewritten `main`** — after a force-push or re-merge, the push event's `before` SHA can be a dangling commit that `actions/checkout` never fetches, so `git diff before..after` aborted with `Invalid revision range` and turned CI red on a valid tree. The gate now recovers the base with `git fetch origin <sha>` (`--fetch-base-remote`, CI passes `origin`) and, if the object is truly gone, SKIPs with an explicit message (exit 2) instead of failing. Proven by two new self-test cases (recovered dangling base → evaluated; unknown base → SKIP).
+
 ### Added
 - **Edge preparation for the static frontend (same-origin `/api`)** — the Compose Caddy edge
   now implements the routing law of `url-shortener-web/docs/deploy.md`: `/api*` and
