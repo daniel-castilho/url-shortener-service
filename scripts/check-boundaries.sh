@@ -20,8 +20,8 @@ check_boundaries() {
         return 1
     fi
 
-    # Check 2: No framework imports in core
-    FRAMEWORK_IMPORTS=$(grep -rlE "org\.springframework|org\.mongodb|org\.redisson|io\.jsonwebtoken|io\.micrometer|lombok" "$dir" 2>/dev/null || true)
+    # Check 2: No framework imports in core (exclude Spring Data generated classes *__*)
+    FRAMEWORK_IMPORTS=$(grep -rlE "org\.springframework|org\.mongodb|org\.redisson|io\.jsonwebtoken|io\.micrometer|lombok" "$dir" 2>/dev/null | grep -v "/\*__" || true)
     if [ -n "$FRAMEWORK_IMPORTS" ]; then
         echo "FAIL: core/ imports framework types:"
         echo "$FRAMEWORK_IMPORTS"
