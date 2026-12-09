@@ -23,6 +23,12 @@ intends to follow [Semantic Versioning](https://semver.org/) starting from its f
   no AAAA) and read-only verification legs; ACME e-mail set to the operational address.
 
 ### Changed
+- **CI actions moved to Node.js 24 runtimes** — GitHub now forces `node20` actions onto
+  Node.js 24 and warns on every run. `actions/cache` 4.2.0 → 6, `actions/upload-artifact`
+  4 → 7 and `actions/download-artifact` 4 → 8 (all `node24`; `checkout@v7` and
+  `setup-java@v6` already were). The artifact majors keep the inputs this repo uses
+  (`name`/`path`/`run-id`/`github-token`), and `download-artifact@v8` only adds the
+  secure-by-default `digest-mismatch: error`; no workflow logic changed.
 - **Actuator exposure narrowed at the edge (owner-approved deviation from the web law)** —
   only `/actuator/health/liveness`, `/actuator/health/readiness` and `/actuator/info` are
   proxied publicly; any other `/actuator*` path answers `404` at the edge. Prometheus keeps
