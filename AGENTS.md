@@ -780,6 +780,24 @@ new item here. Status: `open` (to do), `in-progress`, `resolved`.
     pipeline blocks the other). The transitional `scripts/deploy-frontend.sh`
     backend copy was removed — canonical owner is `url-shortener-web`. — `resolved`
 
+43. **OWASP: vulnerable DOMPurify inside swagger-ui (2026-12-09)** — the nightly NVD mirror began
+    flagging **CVE-2026-116803 / CVE-2026-116804 / CVE-2026-144292** (DOM XSS and
+    `SAFE_FOR_TEMPLATES` bypass, CVSS 10.0) in DOMPurify 3.4.13 bundled by swagger-ui 5.32.14
+    (springdoc 3.1.1). Because the Security Gate fails at CVSS ≥ 7, both `Security Gate` and
+    `Integration Tests` (it runs `./mvnw verify` with OWASP) went red on every branch — including
+    PRs #33/#34, which do not touch dependencies. **Resolved:** pinned `org.webjars:swagger-ui`
+    to **5.36.0** (DOMPurify 3.4.17) in `dependencyManagement`, clearing 116803/116804 without
+    moving springdoc across Boot lines (springdoc 3.2.x targets Boot 4.2; this repo is 4.1).
+    springdoc 3.1.1 hardcodes the webjar path it expects (5.32.14 in `springdoc.config.properties`),
+    so `springdoc.swagger-ui.version` is set to 5.36.0 in `application.yaml` — the two must move
+    together or `/swagger-ui/**` answers 500. CVE-2026-144292 is fixed only in DOMPurify 3.5.0,
+    which **no published swagger-ui release bundles** (checked 5.36.0, 2026-12-09) — suppressed in
+    `owasp-suppressions.xml` with a
+    reachability rationale (prod fail-fasts with swagger disabled; the Compose edge never proxies
+    `/swagger-ui*`; no user HTML reaches DOMPurify through our code) and a **2027-03-09** review
+    date. Owner approval 2026-12-09 (Rule 9). Removal trigger: a swagger-ui release bundles
+    DOMPurify ≥ 3.5.0 → drop the pin/suppression and re-verify. — `resolved`
+
 ## 🔍 Operational Discipline & Debugging Guidelines
 
 - **Investigate before trial-and-error:** when a compile or test fails, read the full stack trace and

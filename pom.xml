@@ -248,6 +248,22 @@
                 <artifactId>mongodb-driver-legacy</artifactId>
                 <version>5.11.1</version>
             </dependency>
+            <!-- swagger-ui 5.32.14 (springdoc 3.1.1 transitive) bundles DOMPurify 3.4.13, which the
+                 nightly NVD mirror flags with CVE-2026-116803 / CVE-2026-116804 (DOM XSS,
+                 CVSS 10.0) — both fixed in DOMPurify 3.4.17. Pin the webjar assets to 5.36.0
+                 (DOMPurify 3.4.17) instead of bumping springdoc: springdoc 3.2.x targets the
+                 Spring Boot 4.2 line while this service is on 4.1. Keep
+                 `springdoc.swagger-ui.version` in application.yaml in lockstep with this
+                 version (springdoc hardcodes the expected path from its own property).
+                 The remaining CVE-2026-144292 (fixed only in DOMPurify 3.5.0, not yet
+                 bundled by any swagger-ui release) is suppressed in owasp-suppressions.xml
+                 with a dated reachability rationale.
+                 (Epic 2 story 2.5 policy; owner approval 2026-12-09) -->
+            <dependency>
+                <groupId>org.webjars</groupId>
+                <artifactId>swagger-ui</artifactId>
+                <version>5.36.0</version>
+            </dependency>
             <!-- kotlin-stdlib 2.3.21 (pulled at runtime by okio -> okhttp -> OTel exporter) is in
                  the affected range of CVE-2026-53914 per the jetbrains:kotlin CPE. The vulnerable
                  path is the Kotlin compiler build-cache (GHSA r937-wjx7-w2jp classifies the

@@ -22,6 +22,15 @@ spring:
       # (it maps only host/port/password/ssl/database). The real timeout budget
       # lives in app.redis below and is applied via RedissonAutoConfigurationCustomizer.
 
+# springdoc hardcodes the swagger-ui webjar version it expects (springdoc.config.properties:
+# 5.32.14 in springdoc 3.1.1) and builds the /swagger-ui/** resource location from it. The
+# webjar is pinned in pom.xml (dependencyManagement) to 5.36.0 to pick up the DOMPurify 3.4.17
+# security fixes, so the two must be kept in lockstep or the Swagger UI answers 500
+# (NoResourceFoundException: No static resource index.html). See AGENTS.md debt 43.
+springdoc:
+  swagger-ui:
+    version: 5.36.0
+
 # ========================================
 # Application Configuration
 # ========================================

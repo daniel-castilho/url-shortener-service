@@ -34,6 +34,15 @@ intends to follow [Semantic Versioning](https://semver.org/) starting from its f
   (never sent on plain-HTTP `308` apex redirects), matching
   `url-shortener-web/docs/deploy.md` and the Java API values.
 
+### Fixed
+- **Security Gate red on every branch: vulnerable DOMPurify inside swagger-ui** — the nightly NVD
+  mirror flagged CVE-2026-116803, CVE-2026-116804 and CVE-2026-144292 (DOM XSS /
+  `SAFE_FOR_TEMPLATES` bypass, CVSS 10.0) in DOMPurify 3.4.13, bundled by swagger-ui 5.32.14
+  (springdoc 3.1.1). `org.webjars:swagger-ui` is now pinned to **5.36.0** (DOMPurify 3.4.17),
+  clearing 116803/116804; CVE-2026-144292 has no upstream swagger-ui bundle yet (needs DOMPurify
+  ≥ 3.5.0) and is suppressed with a dated reachability rationale (prod disables Swagger UI and
+  fail-fasts if enabled; the edge never proxies `/swagger-ui*`). Owner approval 2026-12-09.
+
 ## [0.18.0] - 2026-10-06
 
 ### Fixed
