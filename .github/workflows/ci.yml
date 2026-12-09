@@ -65,6 +65,7 @@ jobs:
           bash scripts/check-doc-impact.sh \
             --base ${{ github.event.pull_request.base.sha }} \
             --head ${{ github.event.pull_request.head.sha }} \
+            --fetch-base-remote origin \
             --rationale-file /tmp/pr-body.txt
 
       - name: Doc-impact gate (push)
@@ -73,9 +74,9 @@ jobs:
           set -euo pipefail
           TRAILER=$(git log --format='%(trailers:key=Docs-Impact)' ${{ github.event.before }}..${{ github.event.after }} 2>/dev/null | grep -E '^none - .+$' | head -1 || true)
           if [ -n "$TRAILER" ]; then
-            bash scripts/check-doc-impact.sh --base ${{ github.event.before }} --head ${{ github.event.after }} --rationale "$TRAILER"
+            bash scripts/check-doc-impact.sh --base ${{ github.event.before }} --head ${{ github.event.after }} --fetch-base-remote origin --rationale "$TRAILER"
           else
-            bash scripts/check-doc-impact.sh --base ${{ github.event.before }} --head ${{ github.event.after }}
+            bash scripts/check-doc-impact.sh --base ${{ github.event.before }} --head ${{ github.event.after }} --fetch-base-remote origin
           fi
 
       - name: Doc-impact gate self-test

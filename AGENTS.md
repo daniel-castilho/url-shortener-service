@@ -91,6 +91,10 @@ Sources of truth: `README.md`, `pom.xml`, `src/main/resources/application.yaml`,
       `Docs-Impact: none - <specific reason>` — must be non-generic; empty/"none"/"N/A" rejected.
     - **Rationale is a reviewable exception**, not automatic approval; human reviewers adjudicate.
     - **Zero `before` SHA** (initial push) → SKIP with message, CI succeeds.
+    - **Unreachable `before` SHA** (history rewritten: force-push / re-merge) → CI recovers the
+      object with `--fetch-base-remote origin` (`git fetch origin <sha>`, since GitHub still serves
+      dangling SHAs); if the object is gone, SKIP with a message (no usable comparison base) instead
+      of failing on an unresolvable `git diff`. Covered by `--self-test`.
     - **Gate is required** on both PR and push; not advisory.
     - **Self-test:** `bash scripts/check-doc-impact.sh --self-test`
 

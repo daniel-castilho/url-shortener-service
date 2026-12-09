@@ -137,6 +137,14 @@ non-obvious failure or design decision cost real debugging time.
   path after a rename and reported PASS on a violating tree — a green check proved nothing. Any
   boolean gate (grep, regex, policy) needs a `--self-test` mode that plants a violation and asserts
   the gate catches it; run both modes in CI.
+- **A diff gate that trusts the event's `before` SHA breaks when history is rewritten.** After a
+  force-push or a re-merge, `github.event.before` can point at a dangling commit that
+  `actions/checkout` never fetches (it only fetches refs), so `git diff before..after` fails with
+  `Invalid revision range` and the gate goes red on a perfectly valid tree. GitHub still serves
+  dangling objects by SHA: recover with `git fetch --no-tags origin <before>` (opt-in flag), and if
+  the object is truly gone SKIP with an explicit message — never treat "no comparison base" as a
+  documentation violation. Prove both branches with a fixture repo whose dangling base is deleted from
+  refs (`uploadpack.allowAnySHA1InWant=true`) and cloned with `--no-local`.
 - **Quality gates need headroom or they get bypassed.** Wiring JaCoCo at 60% against an existing
   codebase sitting at ~41% line coverage invites "skip the gate" pressure. Land the gate *and* the
   tests that clear it in the same change set (unit suite went 87 → 125 tests), so the floor starts
