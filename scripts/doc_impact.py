@@ -8,7 +8,8 @@ required documentation updates or explicit no-impact rationales.
 Exit codes:
   0 = PASS (required docs changed or valid rationale)
   1 = FAIL (missing docs, invalid rationale, unmapped in-scope path, map error)
-  2 = SKIP (all-zero before SHA — no comparison base)
+  2 = SKIP (no usable comparison base: all-zero before SHA, or an unreachable base
+      after a rewritten history when --fetch-base-remote was supplied)
 """
 
 import argparse
@@ -22,6 +23,36 @@ from typing import List, Dict, Set, Tuple, Optional
 
 
 GENERIC_RATIONALES = {"none", "n/a", "na", "not needed", "no impact", "skip", "n/a"}
+
+# Resolved at import time, before any self-test chdir(): the self-test re-invokes
+# this script as a subprocess from temporary repositories.
+SCRIPT_PATH = Path(__file__).resolve()
+
+
+def commit_exists(sha: str) -> bool:
+    """True when `sha` resolves to a commit in the local object database."""
+    try:
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+            capture_output=True,
+            check=True,
+        )
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
+def fetch_commit(remote: str, sha: str) -> bool:
+    """Fetch a single commit by SHA from `remote` (history rewrites leave dangling SHAs)."""
+    try:
+        subprocess.run(
+            ["git", "fetch", "--no-tags", "--quiet", remote, sha],
+            capture_output=True,
+            check=True,
+        )
+    except subprocess.CalledProcessError:
+        return False
+    return commit_exists(sha)
 
 
 class DocImpactError(Exception):
@@ -526,6 +557,105 @@ def self_test() -> bool:
             all_passed = False
         except DocImpactError:
             print("PASS: uncovered_scope_root")
+        os.chdir("/")
+
+    # Case 10: rewritten history. The push event's base SHA may be unreachable from any
+    # ref (checkout never fetches dangling objects), while the remote still serves it by
+    # SHA. --fetch-base-remote must recover it and evaluate the diff (PASS here); a truly
+    # unknown base must SKIP with exit 2 instead of failing on a broken `git diff`.
+    with tempfile.TemporaryDirectory(prefix="docimpact_rewrite_") as tmpdir:
+        tmp = Path(tmpdir)
+        # Case 9 left the cwd inside a deleted temporary directory.
+        os.chdir(str(tmp))
+        upstream = tmp / "upstream.git"
+        seed = tmp / "seed"
+        local = tmp / "local"
+
+        def seed_git(*args):
+            subprocess.run(["git", *args], cwd=str(seed), check=True, capture_output=True)
+
+        subprocess.run(
+            ["git", "init", "-q", "--bare", "-b", "main", str(upstream)],
+            check=True, capture_output=True,
+        )
+        # GitHub serves arbitrary SHAs; mirror that so a dangling base is recoverable.
+        subprocess.run(
+            ["git", "-C", str(upstream), "config", "uploadpack.allowAnySHA1InWant", "true"],
+            check=True, capture_output=True,
+        )
+
+        subprocess.run(["git", "init", "-q", "-b", "main", str(seed)], check=True, capture_output=True)
+        seed_git("config", "user.email", "test@test")
+        seed_git("config", "user.name", "Test")
+        with open(seed / "docmap.json", "w") as f:
+            json.dump(valid_map, f)
+        for doc in ["README.md", "docs/api.md", "docs/config.md", "docs/schema.md", "docs/release.md", "CHANGELOG.md"]:
+            (seed / doc).parent.mkdir(parents=True, exist_ok=True)
+            (seed / doc).write_text("# " + doc)
+        seed_git("add", ".")
+        seed_git("commit", "-q", "-m", "init")
+        seed_git("remote", "add", "origin", str(upstream))
+        seed_git("push", "-q", "origin", "main")
+
+        # Base commit pushed to a throwaway ref that is then deleted: dangling, unadvertised.
+        (seed / "docs/api.md").write_text("# API\n\nrewritten base")
+        seed_git("commit", "-qam", "base that will dangle")
+        base_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=str(seed), capture_output=True, text=True, check=True
+        ).stdout.strip()
+        seed_git("push", "-q", "origin", "HEAD:refs/heads/tmpbase")
+        subprocess.run(
+            ["git", "-C", str(upstream), "update-ref", "-d", "refs/heads/tmpbase"],
+            check=True, capture_output=True,
+        )
+
+        # --no-local forces the transport: the clone only receives advertised refs.
+        subprocess.run(
+            ["git", "clone", "-q", "--no-local", "--single-branch", "--branch", "main",
+             str(upstream), str(local)],
+            check=True, capture_output=True,
+        )
+        subprocess.run(["git", "config", "user.email", "test@test"], cwd=str(local), check=True, capture_output=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(local), check=True, capture_output=True)
+
+        if commit_exists(base_sha):
+            print("FAIL: rewritten_base_fixture — dangling base leaked into the clone")
+            all_passed = False
+        else:
+            (local / "src" / "api").mkdir(parents=True)
+            (local / "src" / "api" / "new.java").write_text("// new")
+            (local / "docs" / "api.md").write_text("# API\n\nupdated")
+            subprocess.run(["git", "add", "."], cwd=str(local), check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-q", "-m", "api + doc"], cwd=str(local), check=True, capture_output=True)
+            head_sha = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=str(local), capture_output=True, text=True, check=True
+            ).stdout.strip()
+
+            def run_cli(*args):
+                return subprocess.run(
+                    [sys.executable, str(SCRIPT_PATH), "--map", "docmap.json", "--head", head_sha, *args],
+                    cwd=str(local), capture_output=True, text=True,
+                )
+
+            recovered = run_cli("--base", base_sha, "--fetch-base-remote", "origin")
+            if recovered.returncode == 0 and "recovered" in recovered.stdout:
+                print("PASS: rewritten_base_recovered")
+            else:
+                print(
+                    "FAIL: rewritten_base_recovered — "
+                    f"rc={recovered.returncode} out={recovered.stdout.strip()} err={recovered.stderr.strip()}"
+                )
+                all_passed = False
+
+            missing = run_cli("--base", "a" * 40, "--fetch-base-remote", "origin")
+            if missing.returncode == 2 and "SKIP" in missing.stdout:
+                print("PASS: unreachable_base_skips")
+            else:
+                print(
+                    "FAIL: unreachable_base_skips — "
+                    f"rc={missing.returncode} out={missing.stdout.strip()} err={missing.stderr.strip()}"
+                )
+                all_passed = False
 
     if all_passed:
         print("PASS: self-test verified — gate detects violations and allows compliant changes.")
@@ -541,6 +671,11 @@ def main():
     parser.add_argument("--head", required=False, help="Head commit SHA")
     parser.add_argument("--rationale-file", help="File containing rationale string")
     parser.add_argument("--rationale", help="Rationale string directly")
+    parser.add_argument(
+        "--fetch-base-remote",
+        help="Remote used to recover a base commit that is not present locally "
+        "(e.g. origin). Used by CI for pushes after a history rewrite.",
+    )
     parser.add_argument("--self-test", action="store_true", help="Run self-tests")
     parser.add_argument("--map", default="docs/documentation-impact-map.json", help="Path to impact map")
     args = parser.parse_args()
@@ -556,6 +691,25 @@ def main():
     if args.base == "0" * 40 or args.base == "0" * 64:
         print("SKIP: initial push — no comparison base")
         sys.exit(0)
+
+    # A rewritten history (force-push or re-merge) can leave the push event's `before`
+    # SHA unreachable from any ref, so `actions/checkout` never fetches the object and
+    # `git diff` cannot resolve it. GitHub still serves dangling objects by SHA: try to
+    # recover it; if it is truly gone there is no comparison base (same contract as the
+    # zero before SHA above) and the gate must skip instead of failing on infrastructure.
+    if not commit_exists(args.base):
+        if args.fetch_base_remote:
+            if fetch_commit(args.fetch_base_remote, args.base):
+                print(
+                    f"NOTE: base {args.base} recovered from "
+                    f"{args.fetch_base_remote} (history rewritten)"
+                )
+            else:
+                print(
+                    f"SKIP: base {args.base} is unreachable "
+                    "(history rewritten or expired) — no comparison base available"
+                )
+                sys.exit(2)
 
     # Load rationale
     rationale = None

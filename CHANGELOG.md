@@ -42,6 +42,13 @@ intends to follow [Semantic Versioning](https://semver.org/) starting from its f
   clearing 116803/116804; CVE-2026-144292 has no upstream swagger-ui bundle yet (needs DOMPurify
   ≥ 3.5.0) and is suppressed with a dated reachability rationale (prod disables Swagger UI and
   fail-fasts if enabled; the edge never proxies `/swagger-ui*`). Owner approval 2026-12-09.
+- **Doc-impact gate no longer fails on a rewritten `main`** — after a force-push or re-merge, the
+  push event's `before` SHA can be a dangling commit that `actions/checkout` never fetches, so
+  `git diff before..after` aborted with `Invalid revision range` and turned CI red on a valid tree.
+  The gate now recovers the base with `git fetch origin <sha>` (`--fetch-base-remote`, CI passes
+  `origin`) and, if the object is truly gone, SKIPs with an explicit message (exit 2) instead of
+  failing. Proven by two new self-test cases (recovered dangling base → evaluated; unknown base →
+  SKIP).
 
 ## [0.18.0] - 2026-10-06
 
