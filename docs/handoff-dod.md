@@ -22,7 +22,7 @@ grep -h "Tests run" **/target/surefire-reports/*.txt | tail -30
 
 # Per-cited-class test inventory — use the surefire summary above;
 # anchored pattern (unanchored counts @Testcontainers too;
-# this project ships inflated numbers if not anchored)\n
+# this project ships inflated numbers if not anchored)
 # Example anchored check (replace <test-class> with actual class):
 grep -c "@Test" <each cited test file>   # or just reuse the surefire summary itself
 ```

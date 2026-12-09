@@ -898,8 +898,6 @@ matching the identity chain in §"Release artifacts & promotion".
 
 ---
 
-*Last updated: 2026-10-02 (Epic 24 — production deploy hardening: artifact validation gate,
-  canary argument safety, runbook reconciliation; deploy.sh validate-release integration,
-  canary arg constraints, runbook §1/§12.2 updated; deploy hardening #2 — validation precedes
-  any host mutation, same validated JAR staged via --output-jar, self-test exercises the real
-  CLI argument parser, deploy self-test wired into CI)*
+*Last updated: 2026-12-09 (documentation drift sweep — the 2026-10-07 edge routing & static
+  frontend block, the owner-blocked DNS/port-forward cutover note and the compose production target
+  were already recorded above but not reflected in this footer)*
